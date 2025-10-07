@@ -41,7 +41,11 @@ child (notebook) × 10 iterations
 
 In `resources/forEach.job.yml`:
 - **inputs**: References the task value from parent using `{{tasks.parent.values.param}}`
-- **concurrency**: Set to 10, allowing up to 10 child tasks to run in parallel
+- **concurrency**: Controls parallel execution of child tasks
+  - Default value: `1` (tasks run sequentially)
+  - Current setting: `10` (up to 10 child tasks run in parallel)
+  - Adjust this value based on your workload and cluster capacity
+  - Higher values = more parallelism but more resource consumption
 - **base_parameters**: The child task receives each array element via `{{input}}`
 
 ## Implementation Details
@@ -92,6 +96,29 @@ The job configuration defines the workflow:
   - Uses `{{tasks.parent.values.param}}` to reference the task value from parent
   - Sets concurrency to 10 (up to 10 iterations run in parallel)
   - Defines a nested child task that receives each array element via `{{input}}`
+
+### Adjusting Concurrency
+
+The `concurrency` parameter in the `for_each_task` controls how many child tasks execute simultaneously:
+
+**Default behavior** (concurrency = 1):
+- Tasks run sequentially, one at a time
+- Useful for resource-constrained environments or when tasks must run in order
+
+**Parallel execution** (concurrency > 1):
+- Multiple tasks run simultaneously (e.g., `concurrency: 10` runs 10 tasks at once)
+- Reduces overall job completion time
+- Requires sufficient cluster resources
+
+**To adjust concurrency**:
+1. Edit `resources/forEach.job.yml`
+2. Modify the `concurrency` value under `for_each_task`
+3. Redeploy the bundle: `databricks bundle deploy`
+
+**Recommendations**:
+- Start with low concurrency (2-5) and increase based on cluster capacity
+- Monitor cluster utilization to optimize the setting
+- Consider task resource requirements (memory, CPU) when setting concurrency
 
 ## Parameter Passing Methods
 

@@ -11,6 +11,9 @@ resources:
             - task_key: parent
           for_each_task:
             inputs: "{{tasks.parent.values.param}}"
+            # concurrency: Controls how many child tasks run in parallel
+            # Default is 1 (sequential). Set to desired number for parallel execution.
+            # Example: concurrency: 10 allows up to 10 tasks to run simultaneously
             concurrency: 10 
             task:
               task_key: child
