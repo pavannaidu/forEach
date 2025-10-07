@@ -1,0 +1,23 @@
+resources:
+  jobs:
+    forEach:
+      name: forEach
+      tasks:
+        - task_key: parent
+          notebook_task:
+            notebook_path: ../src/parent.py
+        - task_key: loop
+          depends_on:
+            - task_key: parent
+          for_each_task:
+            inputs: "{{tasks.parent.values.param}}"
+            concurrency: 10 
+            task:
+              task_key: child
+              notebook_task:
+                notebook_path: ../src/child.py
+                base_parameters:
+                  input: "{{input}}"
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
